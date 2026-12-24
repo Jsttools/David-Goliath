@@ -14,6 +14,18 @@ export const FR: Record<string, string> = {
   "Don’t use color alone": "Ne pas utiliser seulement la couleur",
   "Add a check": "Ajouter une marque",
   "Read the lesson": "Lire la leçon",
+  "Read each page": "Lire chaque page",
+  "Speaks the page you are on": "Lit la page sur laquelle tu es",
+  "Read this page": "Lire cette page",
+  "Add to home screen": "Ajouter à l’écran d’accueil",
+  "On iPhone, tap Share, then Add to Home Screen.":
+    "Sur iPhone, touche Partager, puis Sur l’écran d’accueil.",
+  "Open the browser menu and choose Install or Add to Home Screen.":
+    "Ouvre le menu du navigateur et choisis Installer ou Ajouter à l’écran d’accueil.",
+  "Info and language. Accessibility is at the top of this page. High contrast, bigger targets, a check beside color, and read each page. Then choose a language and a text size.":
+    "Info et langue. L’accessibilité est en haut de cette page. Contraste élevé, cibles plus grandes, une marque à côté de la couleur, et lire chaque page. Ensuite, choisis une langue et une taille de texte.",
+  On: "Activé",
+  Off: "Désactivé",
   "How to play": "Comment jouer",
   "You are David. At each moment, choose what the account says he did. Match every step and he prevails in the Valley of Elah. Miss any, and those steps are marked at the end.":
     "Tu es David. À chaque moment, choisis ce que le récit dit qu’il a fait. Si chaque étape correspond, il l’emporte dans la vallée d’Élah. S’il en manque une, ces étapes sont marquées à la fin.",

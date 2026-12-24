@@ -141,6 +141,25 @@ function TitleScreen({
   onBegin: () => void;
   onInfo: () => void;
 }) {
+  const a11y = useA11y();
+  const lang = useLanguage();
+
+  useEffect(() => {
+    if (!a11y.read) return;
+    let stop = false;
+    const pieces = [
+      "David & Goliath",
+      "A shepherd takes food to his brothers. For forty days a Philistine champion has challenged Israel’s army. David, who has guarded his father’s flock, steps forward.",
+    ];
+    void Promise.all(pieces.map((piece) => translateLine(piece, lang))).then((lines) => {
+      if (!stop) speak(lines.join(". "), lang);
+    });
+    return () => {
+      stop = true;
+      stopSpeak();
+    };
+  }, [a11y.read, lang]);
+
   return (
     <div className="mx-auto flex min-h-dvh max-w-3xl flex-col px-4 py-5 sm:px-6 sm:py-8">
       <div className="flex items-center justify-end">
