@@ -1,4 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
+import { ES } from "@/game/es";
+import { FR } from "@/game/fr";
 
 export const LANGUAGES: ReadonlyArray<readonly [string, string]> = [
   ["en", "English"],
@@ -65,9 +67,31 @@ export function useLanguage() {
 const memory = new Map<string, string>();
 const inflight = new Map<string, Promise<string>>();
 
-/** Sends one app label to Google Translate. English stays as written. */
+function fold(text: string) {
+  return text.replace(/[\u2018\u2019\u201B]/g, "'").replace(/\s+/g, " ").trim();
+}
+
+const curated = new Map<string, Map<string, string>>();
+
+function curatedMap(lang: string) {
+  const known = curated.get(lang);
+  if (known) return known;
+  const source = lang === "es" ? ES : lang === "fr" ? FR : null;
+  const next = new Map<string, string>();
+  if (source) {
+    for (const [key, value] of Object.entries(source)) next.set(fold(key), value);
+  }
+  curated.set(lang, next);
+  return next;
+}
+
+/** Spanish and French use the NWT wording. Other languages go to Google Translate. */
 export async function translateLine(text: string, lang = currentLanguage()) {
   if (!text || lang === "en") return text;
+  if (lang === "es" || lang === "fr") {
+    const hit = curatedMap(lang).get(fold(text));
+    if (hit) return hit;
+  }
   const key = `${lang}\n${text}`;
   const known = memory.get(key);
   if (known) return known;

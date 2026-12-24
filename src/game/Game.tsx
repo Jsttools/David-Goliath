@@ -2,14 +2,15 @@ import { useEffect, useRef, useState, type RefObject } from "react";
 import { Check, RotateCcw } from "lucide-react";
 import {
   ACCOUNT_ENDING,
-  ARTICLE_URL,
   SCENES,
-  SCRIPTURE_URL,
-  STORY_URL,
   countMatched,
   grade,
   loadRecord,
+  orderedChoices,
   saveRecord,
+  shuffleChoiceIds,
+  sourceLinks,
+  verseUrl,
   type SavedRecord,
 } from "@/game/story";
 import { T, translateLine, useLanguage, usePhrase } from "@/game/i18n";
@@ -28,6 +29,7 @@ export function Game() {
   const [record, setRecord] = useState<SavedRecord | null>(null);
   const [armReset, setArmReset] = useState(false);
   const [typeStep, setTypeStep] = useState(0);
+  const [orders, setOrders] = useState<Record<string, string[]>>({});
   const answersRef = useRef(answers);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const returnPhase = useRef<Phase>("title");
@@ -64,22 +66,12 @@ export function Game() {
     return () => window.clearTimeout(timer);
   }, [pressed, phase, index]);
 
-  useEffect(() => {
-    if (phase !== "play") return;
-    const onKey = (event: KeyboardEvent) => {
-      if (event.metaKey || event.ctrlKey || event.altKey) return;
-      const scene = SCENES[index];
-      const number = Number(event.key);
-      if (number >= 1 && number <= scene.choices.length) {
-        event.preventDefault();
-        setPressed((current) => current ?? scene.choices[number - 1].id);
-      }
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [phase, index]);
-
   function begin() {
+    const next: Record<string, string[]> = {};
+    for (const scene of SCENES) {
+      next[scene.id] = shuffleChoiceIds(scene.choices.map((choice) => choice.id));
+    }
+    setOrders(next);
     setAnswers({});
     setIndex(0);
     setPressed(null);
@@ -130,6 +122,7 @@ export function Game() {
           onArmReset={() => setArmReset(true)}
           onConfirmReset={backToTitle}
           onInfo={openInfo}
+          order={orders[SCENES[index].id]}
         />
       ) : null}
       {phase === "end" ? (
@@ -211,6 +204,7 @@ function PlayScreen({
   onArmReset,
   onConfirmReset,
   onInfo,
+  order,
 }: {
   index: number;
   pressed: string | null;
@@ -220,11 +214,14 @@ function PlayScreen({
   onArmReset: () => void;
   onConfirmReset: () => void;
   onInfo: () => void;
+  order: string[] | undefined;
 }) {
   const scene = SCENES[index];
+  const choices = orderedChoices(scene, order);
   const progress = ((index + 1) / SCENES.length) * 100;
   const a11y = useA11y();
   const lang = useLanguage();
+  const choiceKey = choices.map((choice) => choice.id).join(",");
 
   useEffect(() => {
     if (!a11y.read) {
@@ -232,14 +229,32 @@ function PlayScreen({
       return;
     }
     let stop = false;
-    void translateLine(`${scene.chapter}. ${scene.text}`, lang).then((line) => {
-      if (!stop) speak(line, lang);
+    const pieces = [
+      scene.chapter,
+      scene.text,
+      ...choices.map((choice, choiceIndex) => `${choiceIndex + 1}. ${choice.label}`),
+    ];
+    void Promise.all(pieces.map((piece) => translateLine(piece, lang))).then((lines) => {
+      if (!stop) speak(lines.join(". "), lang);
     });
     return () => {
       stop = true;
       stopSpeak();
     };
-  }, [a11y.read, scene.id, scene.chapter, scene.text, lang]);
+  }, [a11y.read, scene.id, scene.chapter, scene.text, lang, choiceKey]);
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.metaKey || event.ctrlKey || event.altKey) return;
+      const number = Number(event.key);
+      if (number >= 1 && number <= choices.length) {
+        event.preventDefault();
+        onChoose(choices[number - 1].id);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [choices, onChoose]);
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-5 pb-24 sm:px-6 sm:py-8">
@@ -298,7 +313,7 @@ function PlayScreen({
             <T>What does the account say he did?</T>
           </p>
           <div className="mt-3 grid gap-3">
-            {scene.choices.map((choice, choiceIndex) => {
+            {choices.map((choice, choiceIndex) => {
               const selected = pressed === choice.id;
               return (
                 <button
@@ -471,7 +486,9 @@ function EndScreen({
                 <div className="w-1.5 shrink-0 bg-clay" aria-hidden />
                 <div className="p-4 sm:p-5">
                   <p className="bad text-sm font-semibold text-clay">
-                    <T text={`Left the account · ${row.scene.reference}`} />
+                    <T>Left the account</T>
+                    {" · "}
+                    <VerseLink scene={row.scene} className="underline underline-offset-2" />
                   </p>
                   <h2 className="mt-1 font-display text-2xl text-ink">
                     <T text={row.scene.chapter} />
@@ -519,7 +536,9 @@ function EndScreen({
                       <p className="font-semibold">
                         <T text={row.scene.chapter} />
                       </p>
-                      <p className="text-sm text-ink-soft">{row.scene.reference}</p>
+                      <p className="text-sm text-ink-soft">
+                        <VerseLink scene={row.scene} className="underline underline-offset-2" />
+                      </p>
                     </div>
                   </li>
                 ))}
@@ -589,7 +608,10 @@ function PathList({
             <div>
               <p className="good text-sm font-semibold text-olive">
                 <T text={row.scene.chapter} />
-                <span className="font-normal text-ink-soft"> · {row.scene.reference}</span>
+                <span className="font-normal text-ink-soft">
+                  {" · "}
+                  <VerseLink scene={row.scene} className="underline underline-offset-2" />
+                </span>
               </p>
               <p className="text-sm text-ink">
                 <T text={row.choice?.label ?? ""} />
@@ -624,21 +646,32 @@ function Plate({ src, alt }: { src: string; alt: string }) {
 }
 
 function Sources() {
+  const lang = useLanguage();
+  const links = sourceLinks(lang);
   const link = "underline decoration-parchment/40 underline-offset-2 hover:decoration-parchment";
   return (
     <p className="mt-6 text-sm leading-relaxed text-parchment/75">
       <T>Checked against the New World Translation on jw.org.</T>{" "}
-      <a className={link} href={SCRIPTURE_URL} target="_blank" rel="noreferrer">
+      <a className={link} href={links.scripture} target="_blank" rel="noreferrer">
         <T>1 Samuel 17</T>
       </a>
       {" · "}
-      <a className={link} href={STORY_URL} target="_blank" rel="noreferrer">
+      <a className={link} href={links.story} target="_blank" rel="noreferrer">
         <T>Bible story</T>
       </a>
       {" · "}
-      <a className={link} href={ARTICLE_URL} target="_blank" rel="noreferrer">
+      <a className={link} href={links.article} target="_blank" rel="noreferrer">
         <T>The battle belongs to God</T>
       </a>
     </p>
+  );
+}
+
+function VerseLink({ scene, className }: { scene: { anchor: string; reference: string }; className: string }) {
+  const lang = useLanguage();
+  return (
+    <a className={className} href={verseUrl(lang, scene.anchor)} target="_blank" rel="noreferrer">
+      <T text={scene.reference} />
+    </a>
   );
 }

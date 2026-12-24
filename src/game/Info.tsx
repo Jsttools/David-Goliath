@@ -1,4 +1,4 @@
-import { ARTICLE_URL, SCRIPTURE_URL, STORY_URL } from "@/game/story";
+import { sourceLinks } from "@/game/story";
 import { LANGUAGES, T, chooseLanguage, useLanguage } from "@/game/i18n";
 import { toggleA11y, useA11y, type A11y } from "@/game/a11y";
 import { TYPE_MAX, TYPE_MIN } from "@/game/type-size";
@@ -14,6 +14,7 @@ export function InfoScreen({
 }) {
   const lang = useLanguage();
   const a11y = useA11y();
+  const links = sourceLinks(lang);
 
   return (
     <div className="mx-auto flex min-h-dvh max-w-3xl flex-col px-4 py-5 sm:px-6 sm:py-8">
@@ -48,8 +49,8 @@ export function InfoScreen({
         </label>
         <p className="text-sm leading-relaxed text-ink-soft">
           <T>
-            Only the words in this app are sent to Google to translate. The account
-            follows the English New World Translation on jw.org.
+            Spanish and French follow the New World Translation on jw.org. Other
+            languages are sent to Google to translate.
           </T>
         </p>
 
@@ -108,13 +109,13 @@ export function InfoScreen({
           <T>For more information</T>
         </h2>
         <p className="flex flex-col gap-2">
-          <a className="font-semibold text-copper underline underline-offset-2" href={SCRIPTURE_URL} target="_blank" rel="noreferrer">
+          <a className="font-semibold text-copper underline underline-offset-2" href={links.scripture} target="_blank" rel="noreferrer">
             <T>1 Samuel 17</T>
           </a>
-          <a className="font-semibold text-copper underline underline-offset-2" href={STORY_URL} target="_blank" rel="noreferrer">
+          <a className="font-semibold text-copper underline underline-offset-2" href={links.story} target="_blank" rel="noreferrer">
             <T>Bible story</T>
           </a>
-          <a className="font-semibold text-copper underline underline-offset-2" href={ARTICLE_URL} target="_blank" rel="noreferrer">
+          <a className="font-semibold text-copper underline underline-offset-2" href={links.article} target="_blank" rel="noreferrer">
             <T>The battle belongs to God</T>
           </a>
         </p>
