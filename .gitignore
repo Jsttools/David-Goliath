@@ -5,6 +5,7 @@ artifacts
 screenshots
 dist
 .output
+dist-pages
 *.log
 .env
 .env.*
