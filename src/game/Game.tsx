@@ -143,7 +143,16 @@ function TitleScreen({
 }) {
   return (
     <div className="mx-auto flex min-h-dvh max-w-3xl flex-col px-4 py-5 sm:px-6 sm:py-8">
-      <p className="text-sm text-parchment/80">1 Samuel 17</p>
+      <div className="flex items-center justify-end">
+        <button
+          type="button"
+          onClick={onInfo}
+          className="inline-flex min-h-11 items-center justify-center rounded-xl border border-parchment/40 px-4 py-2 text-sm font-semibold text-parchment hover:bg-night-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-parchment"
+        >
+          <T>Info/Language</T>
+        </button>
+      </div>
+      <p className="mt-3 text-sm text-parchment/80">1 Samuel 17</p>
       <div className="mt-3 overflow-hidden rounded-2xl bg-night-2">
         <img
           src={sceneSrc("/scenes/hills.jpg")}
@@ -162,20 +171,13 @@ function TitleScreen({
             father’s flock, steps forward.
           </T>
         </p>
-        <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+        <div className="mt-6">
           <button
             type="button"
             onClick={onBegin}
             className="inline-flex min-h-11 items-center justify-center rounded-xl bg-copper px-5 py-3 text-base font-semibold text-parchment transition hover:bg-copper-deep focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-copper"
           >
             <T>Begin the account</T>
-          </button>
-          <button
-            type="button"
-            onClick={onInfo}
-            className="inline-flex min-h-11 items-center justify-center rounded-xl border border-parchment/40 px-5 py-3 text-base font-semibold text-parchment hover:bg-night-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-parchment"
-          >
-            <T>Info/Language</T>
           </button>
         </div>
         {record ? (
