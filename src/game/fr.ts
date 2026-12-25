@@ -53,7 +53,9 @@ export const FR: Record<string, string> = {
   "The account reads differently": "Le récit dit autre chose",
   "David prevails in the Valley of Elah only along the steps the Bible records. The steps below left that path. They are marked with what 1 Samuel 17 actually says.":
     "David l’emporte dans la vallée d’Élah seulement selon les étapes que la Bible rapporte. Les étapes ci-dessous ont quitté ce chemin. Elles sont marquées avec ce que dit vraiment 1 Samuel 17.",
-  "Left the account": "A quitté le récit",
+  "Continue the walk": "Continuer le récit",
+  "Read this verse on jw.org": "Lire ce verset sur jw.org",
+  "New World Translation, Study Edition": "Traduction du monde nouveau, édition d’étude",
   "You chose": "Tu as choisi",
   "The account says": "Le récit dit",
   "No choice was recorded.": "Aucun choix n’a été enregistré.",
@@ -281,4 +283,33 @@ export const FR: Record<string, string> = {
     "Un berger charge avec une fronde vers le champion philistin",
   "The armored champion lies facedown while the shepherd stands over him with empty hands":
     "Le champion en armure est face contre terre tandis que le berger se tient au-dessus de lui, les mains vides",
+
+  "David then said to Saul: “Your servant became a shepherd of his father’s flock, and a lion came, also a bear, and each carried off a sheep from the flock. I went out after it and struck it down and rescued it from its mouth.”":
+    "David répondit à Saül : « Ô mon roi, chez mon père, je garde les moutons. Un jour, un lion est venu et a emporté un mouton du troupeau ; une autre fois, c’est un ours qui est venu, et il a fait la même chose. Alors je les ai poursuivis, je les ai frappés, et j’ai arraché les victimes de leur gueule. »",
+  "When it rose up against me, I grabbed it by its fur and struck it down and put it to death.":
+    "Quand ils se sont dressés contre moi, je les ai saisis par le pelage et je les ai mis à mort.",
+  "A lion came, also a bear, and each carried off a sheep from the flock. Your servant struck down both the lion and the bear.":
+    "Un jour, un lion est venu et a emporté un mouton du troupeau ; une autre fois, c’est un ours qui est venu, et il a fait la même chose. Je les ai tués tous les deux, le lion et l’ours.",
+  "Then Jesse said to his son David: “Take, please, this ephah of roasted grain and these ten loaves of bread, and carry them quickly to your brothers in the camp. And take these ten portions of cheese to the chief of the thousand; also, you should check on the welfare of your brothers and bring back some token from them.”":
+    "Un jour, Jessé dit à son fils David : « S’il te plaît, prends cet épha de céréales grillées et ces dix pains, et va vite les apporter à tes frères, qui sont au camp. Et apporte ces dix morceaux de fromage à leur chef de troupe. Assure-toi que tes frères vont bien et rapporte-moi de leurs nouvelles. »",
+  "David immediately left his baggage in the care of the baggage keeper and ran to the battle line. When he arrived, he began asking about the welfare of his brothers.":
+    "Aussitôt David confia ses affaires au gardien des bagages, puis il courut jusqu’au champ de bataille. Quand il arriva, il demanda des nouvelles de ses frères.",
+  "David began to say to the men who were standing near him: “What will be done for the man who strikes down that Philistine over there and takes away reproach from Israel? For who is this uncircumcised Philistine that he should taunt the battle line of the living God?”":
+    "Alors David demanda aux soldats qui se tenaient près de lui : « Quelle récompense recevra celui qui tuera ce Philistin et qui évitera à Israël l’humiliation ? Car ce Philistin incirconcis ose provoquer l’armée du Dieu vivant ! »",
+  "To this David said: “What have I done now? I was only asking a question!” So he turned from him toward someone else and asked the same thing as before.":
+    "David lui répondit : « Mais je n’ai rien fait de mal ! J’ai juste posé une question ! » Alors il se tourna vers quelqu’un d’autre et lui posa la même question.",
+  "Then David added: “Jehovah, who rescued me from the claws of the lion and the bear, he is the one who will rescue me from the hand of this Philistine.” At this Saul said to David: “Go, and may Jehovah be with you.”":
+    "Puis David ajouta : « Jéhovah, qui m’a sauvé des griffes du lion et de l’ours, c’est lui qui me sauvera de la main de ce Philistin. » Et Saül lui répondit : « Vas-y, et que Jéhovah soit avec toi. »",
+  "Then David strapped on his sword over his garments and tried to go but could not, for he was not used to them. David said to Saul: “I am unable to go in these things, for I am not used to them.” So David took them off.":
+    "Puis David accrocha l’épée de Saül à sa ceinture et il essaya de marcher, mais il n’y parvint pas, car il n’avait pas l’habitude de porter une armure. Alors il dit à Saül : « Je n’ai pas l’habitude de ces choses, je n’arrive pas à marcher avec. » David enleva donc l’armure.",
+  "He then took his staff in his hand and chose five smooth stones from the streambed and placed them in the pouch of his shepherd’s bag, and his sling was in his hand. And he began approaching the Philistine.":
+    "Il prit son bâton. Il choisit cinq pierres lisses dans le lit de la rivière et les mit dans la poche de son sac de berger. Puis il s’avança vers le Philistin avec sa fronde à la main.",
+  "David replied to the Philistine: “You are coming against me with sword and spear and javelin, but I am coming against you in the name of Jehovah of armies, the God of the battle line of Israel, whom you have taunted. … And all those gathered here will know that it is not with the sword or the spear that Jehovah saves, for the battle belongs to Jehovah.”":
+    "David répondit au Philistin : « Tu viens vers moi avec une épée, une lance et un javelot, mais moi je viens vers toi au nom de Jéhovah des armées, le Dieu des troupes d’Israël, que tu as provoqué. … Et tous ceux qui sont rassemblés ici sauront que Jéhovah n’a pas besoin d’épées ni de lances pour nous sauver. C’est Jéhovah qui décide de l’issue de la bataille. »",
+  "Then the Philistine rose and drew steadily closer to meet David, but David ran quickly toward the battle line to meet the Philistine.":
+    "Alors le Philistin se remit à marcher vers David ; et David courut rapidement vers la ligne de bataille ennemie, à la rencontre du Philistin.",
+  "David thrust his hand into his bag and took a stone from there and slung it. He struck the Philistine in the forehead, and the stone sank into his forehead and he fell facedown on the ground.":
+    "Il plongea la main dans son sac, prit une pierre, la lança avec sa fronde et atteignit le Philistin au front. La pierre s’enfonça dans le front du Philistin, qui tomba alors face contre terre.",
+  "So David prevailed over the Philistine with a sling and a stone; he struck down the Philistine and put him to death, though there was no sword in David’s hand. David continued running and stood over him. Then he took hold of the Philistine’s sword and pulled it out of its sheath and made sure that he was dead by cutting off his head with it.":
+    "Ainsi David l’emporta sur le Philistin avec une fronde et une pierre. Il réussit à le mettre à mort sans épée. David continua de courir jusqu’au Philistin, puis il se pencha sur lui. Il tira l’épée du Philistin de son fourreau et, pour être sûr de l’avoir tué, il lui coupa la tête.",
 };

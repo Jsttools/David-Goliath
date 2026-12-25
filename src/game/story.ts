@@ -23,6 +23,8 @@ export type Scene = {
   choices: Choice[];
   correctId: string;
   account: string;
+  /** Exact New World Translation study-edition wording for the overlay. */
+  verse: string;
   reference: string;
   /** Study-Bible verse hash, for example v9017035. */
   anchor: string;
@@ -47,6 +49,8 @@ export const SCENES: Scene[] = [
     correctId: "pursue",
     account:
       "A lion carried off a sheep from the flock. David went out after it, struck it down, and rescued the sheep from its mouth.",
+    verse:
+      "David then said to Saul: “Your servant became a shepherd of his father’s flock, and a lion came, also a bear, and each carried off a sheep from the flock. I went out after it and struck it down and rescued it from its mouth.”",
     reference: "1 Samuel 17:34, 35",
     anchor: "v9017034",
   },
@@ -67,6 +71,8 @@ export const SCENES: Scene[] = [
     correctId: "fur",
     account:
       "When the lion rose up against him, David grabbed it by its fur, struck it down, and put it to death.",
+    verse:
+      "When it rose up against me, I grabbed it by its fur and struck it down and put it to death.",
     reference: "1 Samuel 17:35",
     anchor: "v9017035",
     note: "The New World Translation says he “grabbed it by its fur.” A footnote also allows “by the jaw”; the Hebrew is literally “by its beard.” Either way, he took hold of the lion and killed it. He did not run.",
@@ -88,6 +94,8 @@ export const SCENES: Scene[] = [
     correctId: "same",
     account:
       "A lion came, and also a bear, and each carried off a sheep. David struck down both the lion and the bear.",
+    verse:
+      "A lion came, also a bear, and each carried off a sheep from the flock. Your servant struck down both the lion and the bear.",
     reference: "1 Samuel 17:34–36",
     anchor: "v9017034",
   },
@@ -108,6 +116,8 @@ export const SCENES: Scene[] = [
     correctId: "food",
     account:
       "Jesse sent an ephah of roasted grain, ten loaves, and ten portions of cheese for the chief of the thousand. David was to check on his brothers and bring back some token from them.",
+    verse:
+      "Then Jesse said to his son David: “Take, please, this ephah of roasted grain and these ten loaves of bread, and carry them quickly to your brothers in the camp. And take these ten portions of cheese to the chief of the thousand; also, you should check on the welfare of your brothers and bring back some token from them.”",
     reference: "1 Samuel 17:13, 14, 17, 18",
     anchor: "v9017017",
   },
@@ -128,6 +138,8 @@ export const SCENES: Scene[] = [
     correctId: "run",
     account:
       "David left his baggage with the keeper and ran to the battle line. When he arrived, he asked about his brothers’ welfare.",
+    verse:
+      "David immediately left his baggage in the care of the baggage keeper and ran to the battle line. When he arrived, he began asking about the welfare of his brothers.",
     reference: "1 Samuel 17:20–22",
     anchor: "v9017022",
   },
@@ -148,6 +160,8 @@ export const SCENES: Scene[] = [
     correctId: "god",
     account:
       "David asked what would be done for the man who struck Goliath down and took away Israel’s reproach. He said: “Who is this uncircumcised Philistine that he should taunt the battle line of the living God?”",
+    verse:
+      "David began to say to the men who were standing near him: “What will be done for the man who strikes down that Philistine over there and takes away reproach from Israel? For who is this uncircumcised Philistine that he should taunt the battle line of the living God?”",
     reference: "1 Samuel 17:4–7, 16, 24–26",
     anchor: "v9017026",
   },
@@ -168,6 +182,8 @@ export const SCENES: Scene[] = [
     correctId: "ask",
     account:
       "David said, “What have I done now? I was only asking a question!” He turned from Eliab and asked someone else the same thing, and the people gave him the same reply.",
+    verse:
+      "To this David said: “What have I done now? I was only asking a question!” So he turned from him toward someone else and asked the same thing as before.",
     reference: "1 Samuel 17:28–30",
     anchor: "v9017029",
   },
@@ -191,6 +207,8 @@ export const SCENES: Scene[] = [
     correctId: "jehovah",
     account:
       "David told Saul that Jehovah, who rescued him from the claws of the lion and the bear, would rescue him from the Philistine. Saul said, “Go, and may Jehovah be with you.”",
+    verse:
+      "Then David added: “Jehovah, who rescued me from the claws of the lion and the bear, he is the one who will rescue me from the hand of this Philistine.” At this Saul said to David: “Go, and may Jehovah be with you.”",
     reference: "1 Samuel 17:32–37",
     anchor: "v9017037",
   },
@@ -211,6 +229,8 @@ export const SCENES: Scene[] = [
     correctId: "off",
     account:
       "David tried to walk in Saul’s armor and could not. He said, “I am unable to go in these things, for I am not used to them.” So he took them off.",
+    verse:
+      "Then David strapped on his sword over his garments and tried to go but could not, for he was not used to them. David said to Saul: “I am unable to go in these things, for I am not used to them.” So David took them off.",
     reference: "1 Samuel 17:38, 39",
     anchor: "v9017039",
   },
@@ -231,6 +251,8 @@ export const SCENES: Scene[] = [
     correctId: "five",
     account:
       "David took his staff in his hand, chose five smooth stones from the streambed, and placed them in the pouch of his shepherd’s bag. His sling was in his hand. He then approached the Philistine.",
+    verse:
+      "He then took his staff in his hand and chose five smooth stones from the streambed and placed them in the pouch of his shepherd’s bag, and his sling was in his hand. And he began approaching the Philistine.",
     reference: "1 Samuel 17:40",
     anchor: "v9017040",
     note: "He chose five. In the fight itself he drew out one stone and slung it. The account records both: five in the bag, one from the bag.",
@@ -255,6 +277,8 @@ export const SCENES: Scene[] = [
     correctId: "jehovah",
     account:
       "David said he was coming in the name of Jehovah of armies, the God of the battle line of Israel, whom Goliath had taunted. He said it is not with the sword or the spear that Jehovah saves, for the battle belongs to Jehovah.",
+    verse:
+      "David replied to the Philistine: “You are coming against me with sword and spear and javelin, but I am coming against you in the name of Jehovah of armies, the God of the battle line of Israel, whom you have taunted. … And all those gathered here will know that it is not with the sword or the spear that Jehovah saves, for the battle belongs to Jehovah.”",
     reference: "1 Samuel 17:41–47",
     anchor: "v9017045",
   },
@@ -274,6 +298,8 @@ export const SCENES: Scene[] = [
     ],
     correctId: "run",
     account: "As Goliath drew closer, David ran quickly toward the battle line to meet the Philistine.",
+    verse:
+      "Then the Philistine rose and drew steadily closer to meet David, but David ran quickly toward the battle line to meet the Philistine.",
     reference: "1 Samuel 17:48",
     anchor: "v9017048",
   },
@@ -294,6 +320,8 @@ export const SCENES: Scene[] = [
     correctId: "forehead",
     account:
       "David slung the stone and struck the Philistine in the forehead. The stone sank into his forehead, and he fell facedown on the ground.",
+    verse:
+      "David thrust his hand into his bag and took a stone from there and slung it. He struck the Philistine in the forehead, and the stone sank into his forehead and he fell facedown on the ground.",
     reference: "1 Samuel 17:49",
     anchor: "v9017049",
   },
@@ -314,6 +342,8 @@ export const SCENES: Scene[] = [
     correctId: "sword",
     account:
       "David prevailed with a sling and a stone and put the Philistine to death, though there was no sword in David’s hand. He then ran, stood over him, pulled out the Philistine’s own sword, and made sure he was dead by cutting off his head. The Philistines fled.",
+    verse:
+      "So David prevailed over the Philistine with a sling and a stone; he struck down the Philistine and put him to death, though there was no sword in David’s hand. David continued running and stood over him. Then he took hold of the Philistine’s sword and pulled it out of its sheath and made sure that he was dead by cutting off his head with it.",
     reference: "1 Samuel 17:50, 51",
     anchor: "v9017051",
     note: "Verse 50 says the sling and stone struck him down and put him to death, with no sword in David’s hand. Verse 51 says David then used Goliath’s own sword and cut off his head. The Bible story on jw.org shortens this moment to the stone. The account itself includes the sword.",

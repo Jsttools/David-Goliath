@@ -26,6 +26,7 @@ export function Game() {
   const [index, setIndex] = useState(0);
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [pressed, setPressed] = useState<string | null>(null);
+  const [miss, setMiss] = useState<{ sceneId: string; choiceId: string } | null>(null);
   const [record, setRecord] = useState<SavedRecord | null>(null);
   const [armReset, setArmReset] = useState(false);
   const [typeStep, setTypeStep] = useState(0);
@@ -48,12 +49,17 @@ export function Game() {
   }, [phase, index]);
 
   useEffect(() => {
-    if (phase !== "play" || !pressed) return;
+    if (phase !== "play" || !pressed || miss) return;
     const scene = SCENES[index];
     const choiceId = pressed;
+    const wrong = choiceId !== scene.correctId;
     const timer = window.setTimeout(() => {
       const next = { ...answersRef.current, [scene.id]: choiceId };
       setAnswers(next);
+      if (wrong) {
+        setMiss({ sceneId: scene.id, choiceId });
+        return;
+      }
       setPressed(null);
       setArmReset(false);
       if (index >= SCENES.length - 1) {
@@ -64,7 +70,19 @@ export function Game() {
       }
     }, 160);
     return () => window.clearTimeout(timer);
-  }, [pressed, phase, index]);
+  }, [pressed, phase, index, miss]);
+
+  function dismissMiss() {
+    setMiss(null);
+    setPressed(null);
+    setArmReset(false);
+    if (index >= SCENES.length - 1) {
+      setRecord(saveRecord(countMatched(answersRef.current)));
+      setPhase("end");
+    } else {
+      setIndex((current) => current + 1);
+    }
+  }
 
   function begin() {
     const next: Record<string, string[]> = {};
@@ -75,6 +93,7 @@ export function Game() {
     setAnswers({});
     setIndex(0);
     setPressed(null);
+    setMiss(null);
     setArmReset(false);
     setPhase("play");
   }
@@ -83,6 +102,7 @@ export function Game() {
     setAnswers({});
     setIndex(0);
     setPressed(null);
+    setMiss(null);
     setArmReset(false);
     stopSpeak();
     setPhase("title");
@@ -123,6 +143,8 @@ export function Game() {
           onConfirmReset={backToTitle}
           onInfo={openInfo}
           order={orders[SCENES[index].id]}
+          miss={miss}
+          onContinue={dismissMiss}
         />
       ) : null}
       {phase === "end" ? (
@@ -226,6 +248,8 @@ function PlayScreen({
   onConfirmReset,
   onInfo,
   order,
+  miss,
+  onContinue,
 }: {
   index: number;
   pressed: string | null;
@@ -236,6 +260,8 @@ function PlayScreen({
   onConfirmReset: () => void;
   onInfo: () => void;
   order: string[] | undefined;
+  miss: { sceneId: string; choiceId: string } | null;
+  onContinue: () => void;
 }) {
   const scene = SCENES[index];
   const choices = orderedChoices(scene, order);
@@ -265,6 +291,7 @@ function PlayScreen({
   }, [a11y.read, scene.id, scene.chapter, scene.text, lang, choiceKey]);
 
   useEffect(() => {
+    if (miss) return;
     const onKey = (event: KeyboardEvent) => {
       if (event.metaKey || event.ctrlKey || event.altKey) return;
       const number = Number(event.key);
@@ -275,7 +302,7 @@ function PlayScreen({
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [choices, onChoose]);
+  }, [choices, onChoose, miss]);
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-5 pb-24 sm:px-6 sm:py-8">
@@ -366,6 +393,99 @@ function PlayScreen({
             <T>Keys 1–4 choose.</T>
           </p>
         </section>
+      </div>
+      {miss && miss.sceneId === scene.id ? (
+        <VerseOverlay scene={scene} choiceId={miss.choiceId} onContinue={onContinue} />
+      ) : null}
+    </div>
+  );
+}
+
+function VerseOverlay({
+  scene,
+  choiceId,
+  onContinue,
+}: {
+  scene: (typeof SCENES)[number];
+  choiceId: string;
+  onContinue: () => void;
+}) {
+  const lang = useLanguage();
+  const a11y = useA11y();
+  const chosen = scene.choices.find((choice) => choice.id === choiceId);
+  const href = verseUrl(lang, scene.anchor);
+
+  useEffect(() => {
+    if (!a11y.read) return;
+    let stop = false;
+    const pieces = [scene.reference, scene.verse];
+    void Promise.all(pieces.map((piece) => translateLine(piece, lang))).then((lines) => {
+      if (!stop) speak(lines.join(". "), lang);
+    });
+    return () => {
+      stop = true;
+      stopSpeak();
+    };
+  }, [a11y.read, scene.reference, scene.verse, lang]);
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        onContinue();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onContinue]);
+
+  return (
+    <div
+      className="fixed inset-0 z-40 flex items-end justify-center bg-night/80 p-4 sm:items-center"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="verse-title"
+    >
+      <div className="max-h-[85dvh] w-full max-w-lg overflow-y-auto rounded-2xl bg-parchment p-5 text-ink shadow-xl sm:p-7">
+        <p className="text-sm font-semibold tracking-wide text-clay uppercase">
+          <T>Left the account</T>
+        </p>
+        <h2 id="verse-title" className="mt-1 font-display text-3xl text-balance">
+          <T text={scene.reference} />
+        </h2>
+        <p className="mt-1 text-sm text-ink-soft">
+          <T>New World Translation, Study Edition</T>
+        </p>
+        {chosen ? (
+          <p className="mt-4 text-sm text-ink-soft">
+            <T>You chose</T>
+            {": "}
+            <T text={chosen.label} />
+          </p>
+        ) : null}
+        <blockquote className="mt-4 border-l-4 border-copper pl-4 text-pretty text-lg leading-relaxed">
+          <T text={scene.verse} />
+        </blockquote>
+        {scene.note ? (
+          <p className="mt-3 text-sm leading-relaxed text-ink-soft">
+            <T text={scene.note} />
+          </p>
+        ) : null}
+        <a
+          className="mt-4 inline-block font-semibold text-copper underline underline-offset-2"
+          href={href}
+          target="_blank"
+          rel="noreferrer"
+        >
+          <T>Read this verse on jw.org</T>
+        </a>
+        <button
+          type="button"
+          onClick={onContinue}
+          className="mt-5 inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-copper px-5 py-3 font-semibold text-parchment hover:bg-copper-deep focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-copper"
+        >
+          <T>Continue the walk</T>
+        </button>
       </div>
     </div>
   );
