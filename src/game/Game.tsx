@@ -27,14 +27,17 @@ export function Game() {
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [pressed, setPressed] = useState<string | null>(null);
   const [miss, setMiss] = useState<{ sceneId: string; choiceId: string } | null>(null);
+  const [firstAnswers, setFirstAnswers] = useState<Record<string, string>>({});
   const [record, setRecord] = useState<SavedRecord | null>(null);
   const [armReset, setArmReset] = useState(false);
   const [typeStep, setTypeStep] = useState(0);
   const [orders, setOrders] = useState<Record<string, string[]>>({});
   const answersRef = useRef(answers);
+  const firstRef = useRef(firstAnswers);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const returnPhase = useRef<Phase>("title");
   answersRef.current = answers;
+  firstRef.current = firstAnswers;
 
   useEffect(() => {
     setRecord(loadRecord());
@@ -56,6 +59,9 @@ export function Game() {
     const timer = window.setTimeout(() => {
       const next = { ...answersRef.current, [scene.id]: choiceId };
       setAnswers(next);
+      if (!firstRef.current[scene.id]) {
+        setFirstAnswers((prev) => ({ ...prev, [scene.id]: choiceId }));
+      }
       if (wrong) {
         setMiss({ sceneId: scene.id, choiceId });
         return;
@@ -71,6 +77,16 @@ export function Game() {
     }, 160);
     return () => window.clearTimeout(timer);
   }, [pressed, phase, index, miss]);
+
+  function modifyAnswer() {
+    if (!miss) return;
+    const next = { ...answersRef.current };
+    delete next[miss.sceneId];
+    setAnswers(next);
+    setMiss(null);
+    setPressed(null);
+    setArmReset(false);
+  }
 
   function dismissMiss() {
     setMiss(null);
@@ -94,6 +110,7 @@ export function Game() {
     setIndex(0);
     setPressed(null);
     setMiss(null);
+    setFirstAnswers({});
     setArmReset(false);
     setPhase("play");
   }
@@ -103,6 +120,7 @@ export function Game() {
     setIndex(0);
     setPressed(null);
     setMiss(null);
+    setFirstAnswers({});
     setArmReset(false);
     stopSpeak();
     setPhase("title");
@@ -145,10 +163,11 @@ export function Game() {
           order={orders[SCENES[index].id]}
           miss={miss}
           onContinue={dismissMiss}
+          onModify={modifyAnswer}
         />
       ) : null}
       {phase === "end" ? (
-        <EndScreen answers={answers} record={record} onAgain={begin} onTitle={backToTitle} onInfo={openInfo} />
+        <EndScreen answers={answers} firstAnswers={firstAnswers} record={record} onAgain={begin} onTitle={backToTitle} onInfo={openInfo} />
       ) : null}
     </main>
   );
@@ -250,6 +269,7 @@ function PlayScreen({
   order,
   miss,
   onContinue,
+  onModify,
 }: {
   index: number;
   pressed: string | null;
@@ -262,6 +282,7 @@ function PlayScreen({
   order: string[] | undefined;
   miss: { sceneId: string; choiceId: string } | null;
   onContinue: () => void;
+  onModify: () => void;
 }) {
   const scene = SCENES[index];
   const choices = orderedChoices(scene, order);
@@ -395,7 +416,12 @@ function PlayScreen({
         </section>
       </div>
       {miss && miss.sceneId === scene.id ? (
-        <VerseOverlay scene={scene} choiceId={miss.choiceId} onContinue={onContinue} />
+        <VerseOverlay
+          scene={scene}
+          choiceId={miss.choiceId}
+          onContinue={onContinue}
+          onModify={onModify}
+        />
       ) : null}
     </div>
   );
@@ -405,10 +431,12 @@ function VerseOverlay({
   scene,
   choiceId,
   onContinue,
+  onModify,
 }: {
   scene: (typeof SCENES)[number];
   choiceId: string;
   onContinue: () => void;
+  onModify: () => void;
 }) {
   const lang = useLanguage();
   const a11y = useA11y();
@@ -428,17 +456,6 @@ function VerseOverlay({
     };
   }, [a11y.read, scene.reference, scene.verse, lang]);
 
-  useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Enter" || event.key === " ") {
-        event.preventDefault();
-        onContinue();
-      }
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [onContinue]);
-
   return (
     <div
       className="fixed inset-0 z-40 flex items-end justify-center bg-night/80 p-4 sm:items-center"
@@ -448,7 +465,7 @@ function VerseOverlay({
     >
       <div className="max-h-[85dvh] w-full max-w-lg overflow-y-auto rounded-2xl bg-parchment p-5 text-ink shadow-xl sm:p-7">
         <p className="text-sm font-semibold tracking-wide text-clay uppercase">
-          <T>Left the account</T>
+          <T>The account reads as…</T>
         </p>
         <h2 id="verse-title" className="mt-1 font-display text-3xl text-balance">
           <T text={scene.reference} />
@@ -486,6 +503,13 @@ function VerseOverlay({
         >
           <T>Continue the walk</T>
         </button>
+        <button
+          type="button"
+          onClick={onModify}
+          className="mt-2 inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-copper bg-parchment px-5 py-3 font-semibold text-copper hover:bg-parchment-deep focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-copper"
+        >
+          <T>Modify the answer</T>
+        </button>
       </div>
     </div>
   );
@@ -493,12 +517,14 @@ function VerseOverlay({
 
 function EndScreen({
   answers,
+  firstAnswers,
   record,
   onAgain,
   onTitle,
   onInfo,
 }: {
   answers: Record<string, string>;
+  firstAnswers: Record<string, string>;
   record: SavedRecord | null;
   onAgain: () => void;
   onTitle: () => void;
@@ -507,6 +533,7 @@ function EndScreen({
   const rows = grade(answers);
   const missed = rows.filter((row) => !row.correct);
   const matched = rows.filter((row) => row.correct);
+  const changed = rows.filter((row) => firstAnswers[row.scene.id] && firstAnswers[row.scene.id] !== answers[row.scene.id]);
   const perfect = missed.length === 0;
   const hero = perfect ? "/scenes/fallen.jpg" : (missed[0]?.scene.image ?? "/scenes/down.jpg");
   const heroAlt = perfect
@@ -518,6 +545,17 @@ function EndScreen({
       <p className="text-sm text-parchment/80">
         <T text={`${matched.length} of ${SCENES.length} matched the account`} />
       </p>
+      {changed.length > 0 ? (
+        <p className="mt-1 text-sm text-copper">
+          <T
+            text={
+              changed.length === 1
+                ? "You changed 1 answer."
+                : `You changed ${changed.length} answers.`
+            }
+          />
+        </p>
+      ) : null}
       <div className="scene-enter mt-3 overflow-hidden rounded-2xl bg-night-2">
         <img src={sceneSrc(hero)} alt={heroAlt} className="aspect-video w-full object-cover" />
       </div>
@@ -558,7 +596,7 @@ function EndScreen({
           <p className="mt-4 text-pretty text-sm leading-relaxed text-ink-soft">
             <T text={ACCOUNT_ENDING} />
           </p>
-          <PathList rows={rows} />
+          <PathList rows={rows} firstAnswers={firstAnswers} answers={answers} />
           <div className="mt-6 flex flex-col gap-3 sm:flex-row">
             <button
               type="button"
@@ -591,8 +629,8 @@ function EndScreen({
               <T
                 text={
                   missed.length === 1
-                    ? "1 step left the account"
-                    : `${missed.length} steps left the account`
+                    ? "1 step where the account reads differently"
+                    : `${missed.length} steps where the account reads differently`
                 }
               />
             </p>
@@ -627,13 +665,28 @@ function EndScreen({
                 <div className="w-1.5 shrink-0 bg-clay" aria-hidden />
                 <div className="p-4 sm:p-5">
                   <p className="bad text-sm font-semibold text-clay">
-                    <T>Left the account</T>
+                    <T>The account reads as…</T>
                     {" · "}
                     <VerseLink scene={row.scene} className="underline underline-offset-2" />
                   </p>
                   <h2 className="mt-1 font-display text-2xl text-ink">
                     <T text={row.scene.chapter} />
                   </h2>
+                  {firstAnswers[row.scene.id] && firstAnswers[row.scene.id] !== answers[row.scene.id] ? (
+                    <p className="mt-2 text-sm font-semibold text-copper">
+                      <T>Answer changed</T>
+                    </p>
+                  ) : null}
+                  {firstAnswers[row.scene.id] && firstAnswers[row.scene.id] !== answers[row.scene.id] ? (
+                    <>
+                      <p className="mt-3 text-sm font-semibold text-ink-soft">
+                        <T>First choice</T>
+                      </p>
+                      <p className="text-pretty">
+                        <T text={row.scene.choices.find((choice) => choice.id === firstAnswers[row.scene.id])?.label ?? ""} />
+                      </p>
+                    </>
+                  ) : null}
                   <p className="mt-3 text-sm font-semibold text-ink-soft">
                     <T>You chose</T>
                   </p>
@@ -677,6 +730,11 @@ function EndScreen({
                       <p className="font-semibold">
                         <T text={row.scene.chapter} />
                       </p>
+                      {firstAnswers[row.scene.id] && firstAnswers[row.scene.id] !== answers[row.scene.id] ? (
+                        <p className="text-sm font-semibold text-copper">
+                          <T>Answer changed</T>
+                        </p>
+                      ) : null}
                       <p className="text-sm text-ink-soft">
                         <VerseLink scene={row.scene} className="underline underline-offset-2" />
                       </p>
@@ -734,8 +792,12 @@ function EndScreen({
 
 function PathList({
   rows,
+  firstAnswers,
+  answers,
 }: {
   rows: ReturnType<typeof grade>;
+  firstAnswers: Record<string, string>;
+  answers: Record<string, string>;
 }) {
   return (
     <details className="mt-6">
@@ -757,6 +819,11 @@ function PathList({
               <p className="text-sm text-ink">
                 <T text={row.choice?.label ?? ""} />
               </p>
+              {firstAnswers[row.scene.id] && firstAnswers[row.scene.id] !== answers[row.scene.id] ? (
+                <p className="text-sm font-semibold text-copper">
+                  <T>Answer changed</T>
+                </p>
+              ) : null}
             </div>
           </li>
         ))}

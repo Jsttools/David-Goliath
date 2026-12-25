@@ -54,6 +54,12 @@ export const FR: Record<string, string> = {
   "David prevails in the Valley of Elah only along the steps the Bible records. The steps below left that path. They are marked with what 1 Samuel 17 actually says.":
     "David l’emporte dans la vallée d’Élah seulement selon les étapes que la Bible rapporte. Les étapes ci-dessous ont quitté ce chemin. Elles sont marquées avec ce que dit vraiment 1 Samuel 17.",
   "Continue the walk": "Continuer le récit",
+  "Modify the answer": "Modifier la réponse",
+  "The account reads as…": "Le récit dit…",
+  "Answer changed": "Réponse changée",
+  "First choice": "Premier choix",
+  "You changed 1 answer.": "Tu as changé 1 réponse.",
+  "1 step where the account reads differently": "1 étape où le récit dit autre chose",
   "Read this verse on jw.org": "Lire ce verset sur jw.org",
   "New World Translation, Study Edition": "Traduction du monde nouveau, édition d’étude",
   "You chose": "Tu as choisi",
