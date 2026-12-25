@@ -5,7 +5,7 @@ import { speak, stopSpeak, toggleA11y, useA11y, type A11y } from "@/game/a11y";
 import { TYPE_MAX, TYPE_MIN } from "@/game/type-size";
 
 const PAGE_READ =
-  "Info and language. Accessibility is at the top of this page. High contrast, bigger targets, a check beside color, and read each page. Then choose a language and a text size.";
+  "Info and language. Choose a language, then a text size. Accessibility follows: high contrast, bigger targets, a check beside color, and read each page.";
 
 export function InfoScreen({
   typeStep,
@@ -49,35 +49,6 @@ export function InfoScreen({
       </h1>
 
       <div className="mt-5 flex flex-col gap-5 rounded-2xl bg-parchment p-5 text-ink sm:p-6">
-        <h2 className="font-display text-2xl">
-          <T>Accessibility</T>
-        </h2>
-        <A11yRow label="High contrast" on={a11y.contrast} setting="contrast" />
-        <A11yRow label="Bigger targets" on={a11y.targets} setting="targets" />
-        <A11yRow
-          label="Don’t use color alone"
-          note="Add a check"
-          on={a11y.checks}
-          setting="checks"
-        />
-        <A11yRow
-          label="Read each page"
-          note="Speaks the page you are on"
-          on={a11y.read}
-          setting="read"
-        />
-        {a11y.read ? (
-          <button
-            type="button"
-            className="inline-flex min-h-11 items-center justify-center self-start rounded-xl border border-copper px-4 py-2 text-base font-semibold text-copper"
-            onClick={() => {
-              void translateLine(PAGE_READ, lang).then((line) => speak(line, lang));
-            }}
-          >
-            <T>Read this page</T>
-          </button>
-        ) : null}
-
         <label className="flex flex-col gap-2">
           <span className="text-sm font-semibold tracking-wide text-copper uppercase">
             <T>Language</T>
@@ -128,6 +99,35 @@ export function InfoScreen({
         <p className="font-display text-3xl text-balance">
           <T>David & Goliath</T>
         </p>
+
+        <h2 className="font-display text-2xl">
+          <T>Accessibility</T>
+        </h2>
+        <A11yRow label="High contrast" on={a11y.contrast} setting="contrast" />
+        <A11yRow label="Bigger targets" on={a11y.targets} setting="targets" />
+        <A11yRow
+          label="Don’t use color alone"
+          note="Add a check"
+          on={a11y.checks}
+          setting="checks"
+        />
+        <A11yRow
+          label="Read each page"
+          note="Speaks the page you are on"
+          on={a11y.read}
+          setting="read"
+        />
+        {a11y.read ? (
+          <button
+            type="button"
+            className="inline-flex min-h-11 items-center justify-center self-start rounded-xl border border-copper px-4 py-2 text-base font-semibold text-copper"
+            onClick={() => {
+              void translateLine(PAGE_READ, lang).then((line) => speak(line, lang));
+            }}
+          >
+            <T>Read this page</T>
+          </button>
+        ) : null}
 
         <HomeScreen />
 
